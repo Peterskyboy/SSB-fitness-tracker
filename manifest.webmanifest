@@ -1,0 +1,10 @@
+{
+  "name": "SSB Fitness Tracker",
+  "short_name": "SSB Tracker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f2",
+  "theme_color": "#132b27",
+  "description": "12-week strength, functional fitness and stamina tracker",
+  "icons": []
+}

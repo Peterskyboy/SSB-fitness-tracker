@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#132b27">
+<title>SSB Fitness Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f3f5f2;--card:#fff;--ink:#172522;--muted:#66736e;--green:#176b55;--line:#e2e8e3;--amber:#b46a16}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#132b27;color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header .eyebrow{opacity:.72;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:25px;margin:5px 0}header p{margin:4px 0 0;color:#d2e2dc;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 14px}
+.tab{border:1px solid var(--line);background:white;color:var(--ink);border-radius:999px;padding:9px 13px;white-space:nowrap;font-weight:650}
+.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:11px}
+.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:4px}
+h2{font-size:18px;margin:3px 0 12px}h3{font-size:15px;margin:0 0 9px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #ccd6cf;border-radius:10px;padding:11px;background:white;color:var(--ink);font:inherit}
+textarea{min-height:78px;resize:vertical}
+button{border:0;border-radius:11px;padding:11px 14px;background:var(--green);color:white;font-weight:700;font-size:14px}
+button.secondary{background:#e8efeb;color:#174c3e}button.danger{background:#fbe9e7;color:#92382d}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.progress{height:9px;background:#e5ece7;border-radius:20px;overflow:hidden;margin-top:7px}.progress span{display:block;height:100%;background:#26916f}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.pill{display:inline-block;border-radius:99px;background:#e7f1ec;color:#176b55;padding:4px 8px;font-size:11px;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.hidden{display:none!important}
+@media(min-width:600px){main{padding:20px}.grid.metrics{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">12-week transformation</div><h1>SSB Fitness Tracker</h1><p>Strength · Functional movement · Stamina · Recovery</p></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="dashboard">Dashboard</button>
+<button class="tab" data-tab="log">Daily log</button>
+<button class="tab" data-tab="plan">Training plan</button>
+<button class="tab" data-tab="progress">Progress</button>
+<button class="tab" data-tab="settings">Settings</button>
+</nav>
+
+<section id="dashboard" class="page active">
+<div class="grid metrics">
+<div class="card metric"><small>Latest weight</small><strong id="dashWeight">—</strong><small>kg</small></div>
+<div class="card metric"><small>Target weight</small><strong id="dashTarget">75</strong><small>kg</small></div>
+<div class="card metric"><small>Weight to goal</small><strong id="dashRemaining">—</strong><small>kg remaining</small></div>
+<div class="card metric"><small>Workout entries</small><strong id="dashEntries">0</strong><small>logged sessions</small></div>
+</div>
+<div class="card">
+<h2>Transformation progress</h2>
+<div class="row"><div><small class="muted">Starting weight</small><div id="startWeight">—</div></div><div><small class="muted">Change so far</small><div id="weightChange">—</div></div></div>
+<div class="progress"><span id="weightBar" style="width:0%"></span></div>
+<p class="muted" id="progressHint">Add your first weigh-in to begin.</p>
+</div>
+<div class="card"><h2>This week's activity</h2><div class="grid">
+<div><small class="muted">Sessions</small><h2 id="weekSessions">0</h2></div>
+<div><small class="muted">Running</small><h2 id="weekRun">0 km</h2></div>
+</div><div id="recentLogs" class="muted">No workouts logged yet.</div></div>
+<div class="card"><h2>Quick actions</h2><div class="actions"><button onclick="showTab('log')">+ Log today's workout</button><button class="secondary" onclick="showTab('progress')">View progress</button></div></div>
+</section>
+
+<section id="log" class="page">
+<div class="card">
+<h2>Daily workout entry</h2>
+<label>Date</label><input id="logDate" type="date">
+<label>Training day / session</label>
+<select id="session"><option>Strength A — Lower body + core</option><option>Functional A — Animal movements + mobility</option><option>Strength B — Upper body + core</option><option>Functional B — Agility + conditioning</option><option>Strength C — Full body + carries</option><option>Functional C — Endurance + athletic movement</option><option>Recovery / Rest</option><option>Other</option></select>
+<div class="row"><div><label>Morning weight (kg)</label><input id="logWeight" type="number" step=".1" placeholder="e.g. 91.3"></div><div><label>Duration (minutes)</label><input id="duration" type="number" placeholder="e.g. 60"></div></div>
+<div class="row"><div><label>Run / walk distance (km)</label><input id="distance" type="number" step=".1" placeholder="e.g. 3"></div><div><label>Run time (minutes)</label><input id="runTime" type="number" step=".1" placeholder="optional"></div></div>
+<label>Workout difficulty (1–10)</label><input id="effort" type="range" min="1" max="10" value="6" oninput="effortVal.textContent=this.value"><b id="effortVal">6</b>/10
+<label>Exercises, sets, reps and loads</label><textarea id="exercises" placeholder="Squat — 3×10 — 30 kg&#10;Push-ups — 3×12"></textarea>
+<label>Energy, soreness, pain or observations</label><textarea id="notes" placeholder="How did you feel? Any discomfort? How was recovery?"></textarea>
+<div class="actions"><button onclick="saveLog()">Save workout</button><button class="secondary" onclick="clearLog()">Clear form</button></div>
+</div>
+<div class="card"><h2>Recent entries</h2><div id="logList">No entries yet.</div></div>
+</section>
+
+<section id="plan" class="page">
+<div class="card"><h2>Weekly training split</h2><p class="muted">Starter structure — adjust loads and intensity to your recovery and ability.</p><div id="planList"></div></div>
+<div class="card"><h2>Progression rules</h2>
+<ul><li>Weeks 1–2: technique and adaptation; keep effort controlled.</li><li>Weeks 3–4: review performance and recovery before progressing.</li><li>Weeks 5–8: gradually increase resistance, distance or movement quality.</li><li>Weeks 9–12: build SSB-relevant endurance and agility without sacrificing recovery.</li></ul>
+<p class="muted">Stop or modify any movement that causes pain, dizziness or unusual breathlessness. Avoid trying to force rapid weight loss.</p></div>
+</section>
+
+<section id="progress" class="page">
+<div class="card"><h2>Body measurements</h2>
+<div class="row"><div><label>Starting weight (kg)</label><input id="settingStart" type="number" step=".1"></div><div><label>Target weight (kg)</label><input id="settingTarget" type="number" step=".1"></div></div>
+<div class="row"><div><label>Height (cm)</label><input id="settingHeight" type="number"></div><div><label>Waist (cm)</label><input id="waist" type="number" step=".1" placeholder="optional"></div></div>
+<div class="actions"><button onclick="saveSettings()">Save measurements</button></div></div>
+<div class="card"><h2>Weight history</h2><div id="weightHistory">No weigh-ins yet.</div></div>
+<div class="card"><h2>Performance snapshot</h2>
+<div class="row"><div><label>2 km time (minutes)</label><input id="testRun" type="number" step=".1"></div><div><label>Push-ups (reps)</label><input id="testPush" type="number"></div></div>
+<div class="row"><div><label>Plank (seconds)</label><input id="testPlank" type="number"></div><div><label>Bear crawl (metres)</label><input id="testBear" type="number"></div></div>
+<label>Assessment date</label><input id="testDate" type="date">
+<div class="actions"><button onclick="saveTest()">Save assessment</button></div><div id="testHistory"></div></div>
+</section>
+
+<section id="settings" class="page">
+<div class="card"><h2>Profile & baseline</h2>
+<div class="row"><div><label>Name / initials</label><input id="profileName" placeholder="Optional"></div><div><label>Programme start date</label><input id="startDate" type="date"></div></div>
+<div class="row"><div><label>Baseline weight (kg)</label><input id="baseWeight" type="number" step=".1" placeholder="91.3"></div><div><label>Goal weight (kg)</label><input id="goalWeight" type="number" step=".1" placeholder="75"></div></div>
+<div class="row"><div><label>Height (cm)</label><input id="height" type="number" placeholder="171"></div><div><label>InBody body fat (%)</label><input id="bodyFat" type="number" step=".1" placeholder="29.2"></div></div>
+<div class="actions"><button onclick="saveProfile()">Save profile</button></div></div>
+<div class="card"><h2>Your data</h2><p class="muted">Your records are stored on this device/browser. Export regularly so you have a backup and can share reports with ChatGPT.</p>
+<div class="actions"><button onclick="exportJSON()">Export backup (JSON)</button><button class="secondary" onclick="exportCSV()">Export workouts (CSV)</button><button class="secondary" onclick="copyReport()">Copy report for ChatGPT</button></div>
+<label>Import backup (JSON)</label><input type="file" id="importFile" accept=".json,application/json" onchange="importJSON(event)">
+<div class="actions"><button class="danger" onclick="resetData()">Delete all app data</button></div></div>
+<div class="card"><h2>Install on Android</h2><ol><li>Open the hosted app link in Chrome.</li><li>Tap the browser menu (⋮).</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol><p class="muted">Installation requires the app to be hosted on HTTPS. The included package contains the files needed for hosting.</p></div>
+</section>
+<footer>SSB Fitness Tracker · Personal training log · Not a medical device</footer>
+</main>
+<script>
+const KEY='ssbFitnessTrackerV1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"profile":{"baseWeight":91.3,"goalWeight":75,"height":171,"bodyFat":29.2},"logs":[],"tests":[]}');
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function showTab(t){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===t));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function today(){return new Date().toISOString().slice(0,10)}
+$('logDate').value=today();$('testDate').value=today();$('startDate').value=today();
+function saveLog(){
+ let w=parseFloat($('logWeight').value);
+ const l={id:Date.now(),date:$('logDate').value||today(),session:$('session').value,weight:Number.isFinite(w)?w:null,duration:+$('duration').value||0,distance:+$('distance').value||0,runTime:+$('runTime').value||0,effort:+$('effort').value,exercises:$('exercises').value,notes:$('notes').value};
+ db.logs.push(l);persist();clearLog(false);alert('Workout saved on this device.');
+}
+function clearLog(resetDate=true){['logWeight','duration','distance','runTime','exercises','notes'].forEach(x=>$(x).value='');$('effort').value=6;$('effortVal').textContent='6';if(resetDate)$('logDate').value=today()}
+function saveProfile(){db.profile={...db.profile,name:$('profileName').value,startDate:$('startDate').value,baseWeight:+$('baseWeight').value||91.3,goalWeight:+$('goalWeight').value||75,height:+$('height').value||171,bodyFat:+$('bodyFat').value||null};persist();alert('Profile saved.')}
+function saveSettings(){db.profile={...db.profile,baseWeight:+$('settingStart').value||db.profile.baseWeight,goalWeight:+$('settingTarget').value||db.profile.goalWeight,height:+$('settingHeight').value||db.profile.height,waist:+$('waist').value||null};persist();alert('Measurements saved.')}
+function saveTest(){db.tests.push({date:$('testDate').value||today(),run:+$('testRun').value||null,push:+$('testPush').value||null,plank:+$('testPlank').value||null,bear:+$('testBear').value||null});persist();alert('Assessment saved.')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const p=db.profile||{}, logs=[...(db.logs||[])].sort((a,b)=>b.date.localeCompare(a.date));
+ const weigh=logs.find(x=>x.weight!==null&&x.weight!==undefined)?.weight;
+ const latest=weigh??p.baseWeight??null, goal=+p.goalWeight||75, base=+p.baseWeight||latest;
+ $('dashWeight').textContent=latest==null?'—':latest.toFixed(1);$('dashTarget').textContent=goal.toFixed(1);
+ $('dashRemaining').textContent=latest==null?'—':Math.max(0,latest-goal).toFixed(1);$('dashEntries').textContent=logs.length;
+ $('startWeight').textContent=base?base.toFixed(1)+' kg':'—';
+ const change=latest!==null&&base?base-latest:null;$('weightChange').textContent=change===null?'—':(change>=0?'-':'+')+Math.abs(change).toFixed(1)+' kg';
+ const total=base-goal, done=change??0;$('weightBar').style.width=(total>0?Math.max(0,Math.min(100,done/total*100)):0)+'%';
+ $('progressHint').textContent=latest===null?'Add your first weigh-in to begin.':(latest<=goal?'Goal reached — focus on performance and maintenance.':(latest-goal).toFixed(1)+' kg to target.');
+ const weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-6);const recent=logs.filter(x=>new Date(x.date+'T00:00:00')>=new Date(weekAgo.toDateString()));
+ $('weekSessions').textContent=recent.length;$('weekRun').textContent=recent.reduce((s,x)=>s+(x.distance||0),0).toFixed(1)+' km';
+ $('recentLogs').innerHTML=logs.slice(0,3).map(x=>`<div class="item"><b>${esc(x.date)}</b> · ${esc(x.session)}<br><small>${x.distance||0} km · ${x.duration||0} min · effort ${x.effort}/10</small></div>`).join('')||'No workouts logged yet.';
+ $('logList').innerHTML=logs.slice(0,12).map(x=>`<div class="item"><b>${esc(x.date)} — ${esc(x.session)}</b><br><small>${x.weight??'—'} kg · ${x.distance||0} km · ${x.duration||0} min · RPE ${x.effort}/10</small><p>${esc(x.exercises)}</p><small>${esc(x.notes)}</small> <button class="danger" onclick="deleteLog(${x.id})">Delete</button></div>`).join('')||'No entries yet.';
+ $('weightHistory').innerHTML=logs.filter(x=>x.weight!==null&&x.weight!==undefined).map(x=>`<div class="item">${esc(x.date)} <b style="float:right">${x.weight.toFixed(1)} kg</b></div>`).join('')||'No weigh-ins yet.';
+ $('testHistory').innerHTML=(db.tests||[]).slice().reverse().map(x=>`<div class="item">${esc(x.date)} · 2 km: ${x.run??'—'} min · Push-ups: ${x.push??'—'} · Plank: ${x.plank??'—'} sec · Bear crawl: ${x.bear??'—'} m</div>`).join('');
+ const fields={profileName:p.name||'',startDate:p.startDate||today(),baseWeight:p.baseWeight??'',goalWeight:p.goalWeight??75,height:p.height??171,bodyFat:p.bodyFat??''};
+ Object.entries(fields).forEach(([k,v])=>$(k).value=v);
+ $('settingStart').value=p.baseWeight??'';$('settingTarget').value=p.goalWeight??75;$('settingHeight').value=p.height??171;$('waist').value=p.waist??'';
+}
+function deleteLog(id){if(confirm('Delete this workout entry?')){db.logs=db.logs.filter(x=>x.id!==id);persist()}}
+function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function exportJSON(){download('ssb-fitness-backup.json',JSON.stringify(db,null,2),'application/json')}
+function exportCSV(){const cols=['date','session','weight','duration','distance','runTime','effort','exercises','notes'];const rows=[cols.join(','),...db.logs.map(o=>cols.map(k=>'"'+String(o[k]??'').replace(/"/g,'""')+'"').join(','))];download('ssb-workouts.csv',rows.join('\n'),'text/csv')}
+function reportText(){const p=db.profile,logs=[...db.logs].sort((a,b)=>a.date.localeCompare(b.date));const last=logs.at(-1);const weight=logs.slice().reverse().find(x=>x.weight!=null)?.weight??p.baseWeight;return `SSB FITNESS TRACKER REPORT\nProfile: ${p.name||'Not specified'}\nBaseline: ${p.baseWeight??'—'} kg | Latest: ${weight??'—'} kg | Goal: ${p.goalWeight??75} kg\nHeight: ${p.height??'—'} cm | InBody body fat: ${p.bodyFat??'—'}%\nTotal logged sessions: ${logs.length}\n\nRECENT WORKOUTS\n`+logs.slice(-14).map(x=>`${x.date} | ${x.session} | Weight ${x.weight??'—'} kg | Run ${x.distance||0} km | ${x.duration||0} min | Effort ${x.effort}/10\nExercises: ${x.exercises||'—'}\nNotes: ${x.notes||'—'}`).join('\n\n')+`\n\nFITNESS ASSESSMENTS\n`+db.tests.map(x=>`${x.date}: 2km ${x.run??'—'} min; push-ups ${x.push??'—'}; plank ${x.plank??'—'} sec; bear crawl ${x.bear??'—'} m`).join('\n')}
+async function copyReport(){const t=reportText();try{await navigator.clipboard.writeText(t);alert('Report copied. Paste it into your ChatGPT conversation.')}catch(e){download('ssb-chatgpt-report.txt',t,'text/plain')}}
+function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.profile||!Array.isArray(x.logs))throw Error();db=x;persist();alert('Backup imported.')}catch(err){alert('That backup file is not valid.')}};r.readAsText(f)}
+function resetData(){if(confirm('Permanently delete all locally stored tracker data? Export a backup first if needed.')){localStorage.removeItem(KEY);db={profile:{baseWeight:91.3,goalWeight:75,height:171,bodyFat:29.2},logs:[],tests:[]};persist()}}
+const plan=[['Monday','Strength A','Lower body + core'],['Tuesday','Functional A','Animal movements + mobility'],['Wednesday','Strength B','Upper body + core'],['Thursday','Functional B','Agility + conditioning'],['Friday','Strength C','Full body + carries'],['Saturday','Functional C','Endurance + athletic movement'],['Sunday','Recovery','Rest, easy walking and mobility']];
+$('planList').innerHTML=plan.map(x=>`<div class="item"><span class="pill">${x[0]}</span><p><b>${x[1]}</b><br><small class="muted">${x[2]}</small></p></div>`).join('');
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
